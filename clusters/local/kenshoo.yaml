@@ -1,0 +1,42 @@
+# Deploys the kenshoo verifier (a CronJob) from the kenshoo repo's Helm chart.
+# Prerequisites that are NOT in git: a Garage S3 store in namespace kenshoo-demo with a
+# bucket named backups, and a Secret kenshoo-s3 holding AWS_ACCESS_KEY_ID and
+# AWS_SECRET_ACCESS_KEY for it.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kenshoo
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Kenshoo-ops/kenshoo.git
+    targetRevision: main
+    path: deployments/helm
+    helm:
+      valuesObject:
+        credentialsSecret: kenshoo-s3
+        config:
+          source:
+            storage:
+              endpoint: http://garage.kenshoo-demo.svc:3900
+              region: garage
+              bucket: backups
+              prefix: demo/
+              suffix: .dump
+          checks:
+            - name: users-not-empty
+              sql: "SELECT count(*) FROM users"
+              expect: "> 0"
+            - name: backup-freshness
+              sql: "SELECT extract(epoch FROM now() - max(created_at)) FROM transactions"
+              expect: "< 26h"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kenshoo-demo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
