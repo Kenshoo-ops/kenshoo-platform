@@ -16,6 +16,20 @@ spec:
     helm:
       valuesObject:
         credentialsSecret: kenshoo-s3
+        # Egress allow-list used by the chart's NetworkPolicy: kenshoo may reach the object
+        # store (here Garage, container port 3900) and DNS, nothing else.
+        networkPolicy:
+          objectStore:
+            to:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: kenshoo-demo
+                podSelector:
+                  matchLabels:
+                    app: garage
+            ports:
+              - port: 3900
+                protocol: TCP
         config:
           source:
             storage:
