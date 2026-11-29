@@ -2,12 +2,17 @@
 """Check that the Kyverno policy's subjectRegExp matches real release signers and nothing else."""
 import re
 import sys
+from pathlib import Path
 
-path = sys.argv[1] if len(sys.argv) > 1 else "apps/policies/verify-kenshoo-images.yaml"
-text = open(path).read()
+root = Path(__file__).resolve().parent.parent
+path = (root / (sys.argv[1] if len(sys.argv) > 1 else "apps/policies/verify-kenshoo-images.yaml")).resolve()
+# The argument is a policy file inside this repository: refuse anything that resolves outside it.
+if root not in path.parents:
+    sys.exit("refusing to read " + str(path) + ": it is outside the repository")
+text = path.read_text()
 m = re.search(r"subjectRegExp:\s*'([^']+)'", text)
 if not m:
-    sys.exit("subjectRegExp not found in " + path)
+    sys.exit("subjectRegExp not found in " + str(path))
 rx = re.compile(m.group(1))
 
 base = "https://github.com/Kenshoo-ops/kenshoo-workflows/.github/workflows/secure-build.yml@"

@@ -13,6 +13,8 @@ spec:
       labels:
         app: sample-app
     spec:
+      # This pod never talks to the Kubernetes API, so it gets no service account token.
+      automountServiceAccountToken: false
       containers:
         - name: sample-app
           # Pinned by digest: the exact image the pipeline built and signed (tag sha-8044cd5).
@@ -23,8 +25,10 @@ spec:
             requests:
               cpu: 5m
               memory: 8Mi
+              ephemeral-storage: 16Mi
             limits:
               memory: 32Mi
+              ephemeral-storage: 64Mi
           securityContext:
             runAsNonRoot: true
             runAsUser: 10001
