@@ -37,7 +37,7 @@ The local cluster is a k3d node with about 3.8 GiB of memory, shared with Argo C
 **Option D, enforced by a Kyverno `ImageValidatingPolicy` (`policies.kyverno.io/v1`) named `verify-kenshoo-images`.**
 
 - **Scope:** pods in all namespaces except `kube-system`, `kyverno` and `argocd`, and only images matching `ghcr.io/kenshoo-ops/*`. Kyverno autogen extends the rule to Deployments, StatefulSets, DaemonSets, ReplicaSets, Jobs and CronJobs.
-- **Signer identity:** a keyless cosign attestor named `pipeline`, issuer `https://token.actions.githubusercontent.com`, subject matching `^https://github\.com/Kenshoo-ops/kenshoo-workflows/\.github/workflows/secure-build\.yml@refs/tags/v.*$`.
+- **Signer identity:** a keyless cosign attestor named `pipeline`, issuer `https://token.actions.githubusercontent.com`, subject matching `^https://github\.com/Kenshoo-ops/kenshoo-workflows/\.github/workflows/secure-build\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$`.
 - **Rule:** every container image must verify against that attestor, expressed as `images.containers.map(image, verifyImageSignatures(image, [attestors.pipeline])).all(e, e > 0)`.
 - **Mode:** `validationActions: [Deny]`. The policy was first run in audit mode (#8) and showed `pass` for the signed `sample-app` pod and `fail` for an unsigned image, then switched to Deny (#9). An unsigned image is now rejected with the message "image is not signed by the Kenshoo secure-build pipeline".
 - **`failurePolicy: Ignore` locally, on purpose.** If Kyverno is down, pods are admitted unchecked. On a laptop this is safer than a cluster that cannot start pods after a restart.
