@@ -4,6 +4,14 @@ import re
 import sys
 from pathlib import Path
 
+# Only this reviewed literal is ever compiled. A changed pattern in the policy is
+# rejected before it can reach the regex engine, so file content cannot control
+# the regular expression (and cannot turn it into a ReDoS sink).
+EXPECTED_REGEXP = (
+    r"^https://github\.com/Kenshoo-ops/kenshoo-workflows/"
+    r"\.github/workflows/secure-build\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$"
+)
+
 root = Path(__file__).resolve().parent.parent
 path = (root / (sys.argv[1] if len(sys.argv) > 1 else "apps/policies/verify-kenshoo-images.yaml")).resolve()
 # The argument is a policy file inside this repository: refuse anything that resolves outside it.
@@ -13,7 +21,9 @@ text = path.read_text()
 m = re.search(r"subjectRegExp:\s*'([^']+)'", text)
 if not m:
     sys.exit("subjectRegExp not found in " + str(path))
-rx = re.compile(m.group(1))
+if m.group(1) != EXPECTED_REGEXP:
+    sys.exit("subjectRegExp in " + str(path) + " changed: review it and update EXPECTED_REGEXP")
+rx = re.compile(EXPECTED_REGEXP)
 
 base = "https://github.com/Kenshoo-ops/kenshoo-workflows/.github/workflows/secure-build.yml@"
 good = ["refs/tags/v0.1.2", "refs/tags/v1.0.0", "refs/tags/v10.20.30"]
