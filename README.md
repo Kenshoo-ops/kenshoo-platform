@@ -4,7 +4,7 @@
 
 This repository holds everything needed to build and operate the platform from code: cloud infrastructure, the Kubernetes cluster, GitOps configuration, security policies and observability. After a one-time bootstrap, the cluster configures itself from this repository.
 
-> **Status: early development.** The platform runs on a local k3d cluster: Argo CD deploys everything from this repository, and Kyverno rejects any image that was not signed by the Kenshoo build pipeline. The cloud server on Oracle Cloud does not exist yet (its creation is blocked by a lack of free ARM capacity), so nothing runs in the cloud today. See the [roadmap](#roadmap).
+> **Status: early development.** The platform runs on a local k3d cluster: Argo CD deploys everything from this repository, Kyverno rejects any image that was not signed by the Kenshoo build pipeline, and the kenshoo verifier runs there as a CronJob, isolated by a NetworkPolicy ([ADR-0005](docs/adr/0005-restore-isolation-role-and-network.md)). The Oracle Cloud server does not exist yet (its creation is blocked by a lack of free ARM capacity). An interim Azure VM running k3s was created **by hand**, which breaks the "everything as code" principle on purpose and temporarily ([ADR-0006](docs/adr/0006-interim-azure-vm.md)); nothing from this repository is deployed on it yet. See the [roadmap](#roadmap).
 
 ## What it contains
 
@@ -12,7 +12,9 @@ This repository holds everything needed to build and operate the platform from c
 |---|---|---|
 | Cloud infrastructure | Terraform on Oracle Cloud (OCI): network, compute, object storage, IAM | Network applied. Compute instance blocked by "Out of host capacity" |
 | Kubernetes | k3s on an ARM instance | Planned for the server. A local k3d cluster is used in the meantime |
+| Interim cloud host | Azure VM (Sweden Central), k3s | Created by hand, k3s only, no Argo CD yet. See [ADR-0006](docs/adr/0006-interim-azure-vm.md) |
 | GitOps | Argo CD with an app-of-apps layout | Working locally |
+| Verifier workload | The kenshoo CronJob (Helm chart), deployed by Argo CD | Working locally, isolated by a NetworkPolicy. See [ADR-0005](docs/adr/0005-restore-isolation-role-and-network.md) |
 | Admission policy | Kyverno: signed images only | Working locally, in Deny mode |
 | Admission policy (more rules) | Non-root, no `latest` tag, resource limits | Planned |
 | Secrets | SOPS with age, encrypted values stored in git | Planned |
@@ -37,7 +39,7 @@ kenshoo-platform/
 ├── bootstrap/            Argo CD values and the root Application
 ├── clusters/local/       one Argo CD Application per deployed service
 ├── apps/
-│   ├── kenshoo/          sample-app deployment (the kenshoo verifier comes later)
+│   ├── kenshoo/          sample-app deployment (the verifier is deployed from clusters/local/kenshoo.yaml)
 │   ├── observability/    placeholder, empty for now
 │   └── policies/         Kyverno image verification policy
 └── docs/adr/             architecture decision records
@@ -53,6 +55,8 @@ A `secrets/` folder for SOPS-encrypted values will be added with the secrets dec
 | [0002](docs/adr/0002-clean-rebuild-with-phase-switch.md) | Clean rebuild of the OCI infrastructure, in two phases | Proposed |
 | [0003](docs/adr/0003-kyverno-image-verification.md) | Admit only images signed by our own pipeline | Proposed |
 | [0004](docs/adr/0004-gitops-layout-app-of-apps.md) | GitOps layout with Argo CD and an app-of-apps root | Proposed |
+| [0005](docs/adr/0005-restore-isolation-role-and-network.md) | Isolate the restore with a one-off role and a NetworkPolicy | Proposed |
+| [0006](docs/adr/0006-interim-azure-vm.md) | An interim Azure VM while Oracle Cloud has no capacity | Proposed |
 
 ## Design principles
 
@@ -72,6 +76,7 @@ To run the platform locally:
 For the cloud part (planned):
 
 - An Oracle Cloud account (the Always Free tier is enough for the ARM instance)
+- An Azure subscription, for the interim VM ([ADR-0006](docs/adr/0006-interim-azure-vm.md))
 - Terraform, `sops` and `age`
 
 ## Roadmap
@@ -79,6 +84,8 @@ For the cloud part (planned):
 - [x] ADR-0001: overall architecture
 - [x] Terraform for the OCI compartment and network
 - [ ] Terraform for the OCI compute instance (blocked: "Out of host capacity")
+- [x] Interim Azure VM with k3s, created by hand ([ADR-0006](docs/adr/0006-interim-azure-vm.md))
+- [ ] Codify the Azure VM and bootstrap Argo CD on it
 - [ ] k3s installation on the server
 - [x] Argo CD bootstrap and app-of-apps layout (local cluster)
 - [ ] SOPS secrets
@@ -87,7 +94,8 @@ For the cloud part (planned):
 - [ ] Close the known gap: require that signed images were built from `main`
 - [x] Prometheus (local, lean)
 - [ ] Loki, Grafana and alerting, on the server
-- [ ] Network policies and least-privilege IAM
+- [x] Network policy for the kenshoo run ([ADR-0005](docs/adr/0005-restore-isolation-role-and-network.md))
+- [ ] Default-deny network policies for the other namespaces, and least-privilege IAM
 - [ ] Local quickstart on `k3d`
 
 ## Contributing
