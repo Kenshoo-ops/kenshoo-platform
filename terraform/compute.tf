@@ -17,6 +17,7 @@ resource "oci_core_instance" "k3s" {
   compartment_id      = oci_identity_compartment.kenshoo.id
   availability_domain = data.oci_identity_availability_domains.all.availability_domains[var.availability_domain_index].name
   display_name        = "kenshoo-k3s"
+  fault_domain        = var.fault_domain
   shape               = "VM.Standard.A1.Flex"
 
   shape_config {

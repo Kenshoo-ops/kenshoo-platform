@@ -11,6 +11,7 @@ terraform {
 
 # Authentication comes from ~/.oci/config (created by `oci setup config`).
 provider "oci" {
-  region              = var.region
-  config_file_profile = var.oci_config_profile
+  disable_auto_retries = true
+  region               = var.region
+  config_file_profile  = var.oci_config_profile
 }

@@ -68,3 +68,8 @@ variable "availability_domain_index" {
   type    = number
   default = 0
 }
+
+variable "fault_domain" {
+  type    = string
+  default = null
+}
