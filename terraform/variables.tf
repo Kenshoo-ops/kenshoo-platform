@@ -23,8 +23,8 @@ variable "admin_cidr" {
   type        = string
 
   validation {
-    condition     = can(cidrhost(var.admin_cidr, 0)) && var.admin_cidr != "0.0.0.0/0"
-    error_message = "admin_cidr must be a valid CIDR and must not be 0.0.0.0/0."
+    condition     = can(cidrhost(var.admin_cidr, 0)) && try(tonumber(split("/", var.admin_cidr)[1]), 0) >= (can(regex(":", var.admin_cidr)) ? 32 : 16)
+    error_message = "admin_cidr must be a valid CIDR and must be at least a /16 (IPv4) or /32 (IPv6); 0.0.0.0/0 and 0.0.0.0/1 are rejected."
   }
 }
 
