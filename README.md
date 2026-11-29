@@ -10,7 +10,7 @@ This repository holds everything needed to build and operate the platform from c
 
 | Area | Tools | Status |
 |---|---|---|
-| Cloud infrastructure | Terraform on Oracle Cloud (OCI): network, compute, object storage, IAM | Network applied. Compute instance blocked by "Out of host capacity" |
+| Cloud infrastructure | Terraform on Oracle Cloud (OCI): compartment, network, compute | Network applied. Compute instance blocked by "Out of host capacity" |
 | Kubernetes | k3s on an ARM instance | Planned for the server. A local k3d cluster is used in the meantime |
 | Interim cloud host | Azure VM (Sweden Central), k3s | Created by hand, k3s only, no Argo CD yet. See [ADR-0006](docs/adr/0006-interim-azure-vm.md) |
 | GitOps | Argo CD with an app-of-apps layout | Working locally |
