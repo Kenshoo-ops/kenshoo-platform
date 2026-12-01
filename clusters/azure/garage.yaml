@@ -52,6 +52,7 @@ spec:
       labels:
         app: garage
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: garage
           image: dxflrs/garage:v1.0.1
@@ -65,9 +66,12 @@ spec:
             - containerPort: 3900
           resources:
             requests:
+              cpu: 50m
               memory: 64Mi
+              ephemeral-storage: 64Mi
             limits:
               memory: 256Mi
+              ephemeral-storage: 256Mi
           volumeMounts:
             - name: config
               mountPath: /etc/garage.toml
