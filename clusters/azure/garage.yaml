@@ -1,8 +1,8 @@
-# Garage S3 store for the interim Azure VM (ADR-0006). Applied by hand with kubectl.
+# Garage S3 store for the interim Azure VM (ADR-0006). Synced by the root app (bootstrap/root-app-azure.yaml); before that it was applied by hand.
 # Prerequisites and steps that are NOT in git, in this order:
 #   1. namespace kenshoo-demo
 #   2. Secret garage-rpc with key rpc-secret (random 64 hex characters, never committed)
-#   3. kubectl apply -f this file
+#   3. apply bootstrap/root-app-azure.yaml (Argo CD then syncs this file), or kubectl apply -f this file
 #   4. garage layout assign (-z dc1 -c 1G <node id>), then garage layout apply --version 1
 #   5. garage bucket create backups
 #   6. garage key create kenshoo-key, then bucket allow --read --write --owner
