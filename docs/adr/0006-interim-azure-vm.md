@@ -2,6 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-11-29
+- **Amended:** 2026-12-01 (real VM size, k3s and shutdown facts recorded; status unchanged)
 - **Author:** Ilyas
 - **Reviewer:** *(pending)*
 - **Implemented in:** nothing in this repository yet. The VM was created by hand, which is why the follow-ups in section 6 exist.
@@ -33,9 +34,9 @@ Everything meanwhile runs on a local k3d cluster. That is enough to develop, but
 
 **Option C, as an interim measure, with strict limits.**
 
-- One VM `kenshoo-k3s` in resource group `kenshoo-rg`, region Sweden Central (the nearer regions tried were not available to this subscription), size `Standard_B2als_v2` (2 vCPU, 4 GB), with a nightly auto-shutdown.
+- One VM `kenshoo-k3s` in resource group `kenshoo-rg`, region Sweden Central (the nearer regions tried were not available to this subscription), size `Standard_B2ls_v2` (Intel, 2 vCPU, 4 GiB), with a nightly auto-shutdown at 22:00 UTC. The first choice, `Standard_B2als_v2`, failed with `AllocationFailed` (no capacity in Sweden Central), so the VM was resized to `Standard_B2ls_v2`, which allocated. If that fails too, the fallback is `Standard_B2s_v2` (Intel, 8 GiB).
 - The size is x86-64. The images are multi-arch (amd64 and arm64), so the same signed image runs on it.
-- k3s is installed by hand. The Kubernetes API port is not exposed. The network security group has a single inbound rule, SSH, restricted to the owner's address.
+- k3s is installed by hand (v1.35.10, node Ready; coredns, local-path-provisioner and metrics-server run, Traefik does not). The Kubernetes API port is not exposed. The network security group has a single inbound rule, SSH, restricted to the owner's address.
 - Nothing from this repository is deployed on it yet. The local k3d cluster stays the development cluster.
 - It breaks "everything as code" knowingly. Section 6 says what ends the exception.
 
@@ -45,8 +46,9 @@ Everything meanwhile runs on a local k3d cluster. That is enough to develop, but
 - **Not reproducible.** The VM exists only because someone made it by hand. If it is lost, it is rebuilt from memory, which is exactly what the platform tries to avoid.
 - **The SSH rule's name is misleading.** It is called `default-allow-ssh` but its source is a single address. It must be updated when that address changes, and it must never be opened to the internet.
 - **Different architecture.** OCI is ARM; this VM is x86-64. Multi-arch images reduce the risk, but a problem specific to ARM would not show up here.
-- **Little memory.** 4 GB is tight for Argo CD, Kyverno and Prometheus together. The local cluster already runs a trimmed Prometheus, so expect the same.
+- **Little memory.** 4 GB is tight for Argo CD, Kyverno and Prometheus together. The local cluster already runs a trimmed Prometheus, so expect the same. Measured on the VM with k3s alone: 895 MiB used and 2.9 GiB available. Swap is configured but unused, and it is a slow safety net, not extra room. The local stack used about 2 GiB, so the full stack could fit but tightly: install one piece at a time, run `free -h` after each, and treat Prometheus as optional and last.
 - **It is off overnight.** The VM shuts down at night while the chart's default schedule is 03:17 UTC, so a scheduled kenshoo run there would be missed unless the schedule or the shutdown time changes.
+- **Shutdown deallocates.** Auto-shutdown (22:00 UTC, no warning notification) releases the capacity, so a later start can fail with `AllocationFailed` again, as `Standard_B2als_v2` did. The fallback is to resize and start again. Stop the VM with `az vm deallocate`: stopping from inside the OS keeps compute billing.
 - **Finite credit.** The student credit runs out; the VM must not be forgotten.
 
 ## 6. Exit criteria and follow-ups
@@ -55,7 +57,7 @@ Everything meanwhile runs on a local k3d cluster. That is enough to develop, but
 2. Add `clusters/azure/`, bootstrap Argo CD on the VM and deploy the kenshoo Application with a schedule inside the VM's uptime.
 3. Keep trying OCI. When the OCI instance exists, decide whether Azure stays as a second environment or is deleted.
 4. Replace "SSH from one address" with a private access method.
-5. Record, from the VM itself, the architecture (`uname -m`), the OS and the k3s version.
+5. Record, from the VM itself, the architecture (`uname -m`), the OS and the k3s version. Done so far: k3s v1.35.10. Still to do: `uname -m` and the OS.
 
 ## 7. Review notes
 
