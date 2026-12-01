@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-11-29
-- **Amended:** 2026-12-01 (real VM size, k3s and shutdown facts recorded; status unchanged)
+- **Amended:** 2026-12-01 (real VM size, k3s, OS, architecture and shutdown facts recorded; status unchanged)
 - **Author:** Ilyas
 - **Reviewer:** *(pending)*
 - **Implemented in:** nothing in this repository yet. The VM was created by hand, which is why the follow-ups in section 6 exist.
@@ -57,7 +57,7 @@ Everything meanwhile runs on a local k3d cluster. That is enough to develop, but
 2. Add `clusters/azure/`, bootstrap Argo CD on the VM and deploy the kenshoo Application with a schedule inside the VM's uptime.
 3. Keep trying OCI. When the OCI instance exists, decide whether Azure stays as a second environment or is deleted.
 4. Replace "SSH from one address" with a private access method.
-5. Record, from the VM itself, the architecture (`uname -m`), the OS and the k3s version. Done so far: k3s v1.35.10. Still to do: `uname -m` and the OS.
+5. Record, from the VM itself, the architecture (`uname -m`), the OS and the k3s version. Done on 2026-12-01, from the VM itself: `x86_64`, Ubuntu 24.04.5 LTS, k3s v1.35.10.
 
 ## 7. Review notes
 
