@@ -1,0 +1,22 @@
+# Root of the Azure VM's GitOps tree (ADR-0006). Applied once by hand; after that
+# Argo CD syncs everything under clusters/azure from git.
+# prune is false on purpose: deleting a file here must never delete Garage's PVC
+# (the disk that holds the backups).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Kenshoo-ops/kenshoo-platform.git
+    targetRevision: main
+    path: clusters/azure
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
