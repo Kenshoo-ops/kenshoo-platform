@@ -55,7 +55,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: garage
-          image: dxflrs/garage:v1.0.1
+          image: dxflrs/garage:v1.0.1@sha256:a5706cf1f3d7b349ac5133ec59ad8181b709270b75e5f2fa7b3e1a5c07d67137
           env:
             - name: GARAGE_RPC_SECRET
               valueFrom:
@@ -72,6 +72,12 @@ spec:
             limits:
               memory: 256Mi
               ephemeral-storage: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
           volumeMounts:
             - name: config
               mountPath: /etc/garage.toml
