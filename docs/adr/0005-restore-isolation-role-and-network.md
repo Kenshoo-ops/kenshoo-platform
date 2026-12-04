@@ -82,7 +82,7 @@ kenshoo restores the newest backup from object storage into a throwaway PostgreS
 2. A sweep of stale `kenshoo_verify_*` roles and databases for shared servers.
 3. An opt-in setting to restore as a more privileged role, decided only when a real dump needs it.
 4. Egress control for OCI: `ipBlock` maintenance, or Cilium FQDN policies if the CNI changes.
-5. Classify "kenshoo cannot restore this" separately from "the backup is bad" without exposing raw `pg_restore` output.
+5. Classify "kenshoo cannot restore this" separately from "the backup is bad" without exposing raw `pg_restore` output. *Done in kenshoo v0.2.0, see [ADR-0007](0007-report-contract-and-results-store.md).*
 6. Test and document a non-superuser admin role on several PostgreSQL versions.
 7. Alert when a Job fails (kube-state-metrics), so a blocked or failing run is noticed.
 
