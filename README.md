@@ -57,6 +57,7 @@ A `secrets/` folder for SOPS-encrypted values will be added with the secrets dec
 | [0004](docs/adr/0004-gitops-layout-app-of-apps.md) | GitOps layout with Argo CD and an app-of-apps root | Proposed |
 | [0005](docs/adr/0005-restore-isolation-role-and-network.md) | Isolate the restore with a one-off role and a NetworkPolicy | Proposed |
 | [0006](docs/adr/0006-interim-azure-vm.md) | An interim Azure VM while Oracle Cloud has no capacity | Proposed |
+| [0007](docs/adr/0007-report-contract-and-results-store.md) | The run report is a public contract; "cannot judge" is exit 1 with a reason; reports go to a separate results store | Proposed |
 
 ## Design principles
 
